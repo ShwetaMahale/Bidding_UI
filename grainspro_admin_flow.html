@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Grainspro — Admin Dashboard &amp; Auction Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #EEF2F6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    /* 390px Centered Mobile Frame */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 844px;
+      max-height: 96vh;
+      background: #F4F6FA;
+      border-radius: 36px;
+      box-shadow: 0 28px 65px rgba(15, 26, 46, 0.25), 0 0 0 9px #0B1220;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-scroll::-webkit-scrollbar { width: 4px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(32px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate { animation: sheetUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    .live-dot { animation: livePulse 1.8s infinite ease-in-out; }
+
+    .toast-msg {
+      position: absolute;
+      top: 76px;
+      left: 16px;
+      right: 16px;
+      background: #0F1A2E;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 26, 46, 0.28);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast-msg.show { display: flex; animation: sheetUp 0.18s ease-out; }
+
+    .android-nav {
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      height: 44px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Toast -->
+    <div id="toast" class="toast-msg">
+      <span id="toastIcon" class="text-emerald-400">✓</span>
+      <span id="toastText">Action completed</span>
+    </div>
+
+    <!-- ================================================================
+         SCREEN 1: ADMIN DASHBOARD
+         ================================================================ -->
+    <section id="screen-dashboard" class="screen active">
+      <div class="bg-[#0F1A2E] text-white px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold flex-shrink-0">
+        <span>10:25</span>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
+          <div class="w-5 h-2.5 border border-white/80 rounded-sm p-[1px] flex items-center">
+            <div class="bg-white h-full w-4/5 rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <header class="bg-[#0F1A2E] text-white px-4 pt-2 pb-4 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="showToast('Menu opened')" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="leading-tight">
+            <div class="text-[11px] text-slate-300 font-medium">Good Morning</div>
+            <div class="text-[17px] font-bold tracking-tight">Admin</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="goScreen('screen-auction')" title="Auction Management" class="relative w-9 h-9 rounded-full bg-[#2563EB] hover:bg-blue-500 border border-blue-400/50 flex items-center justify-center shadow-lg transition active:scale-95">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/>
+              <path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>
+            </svg>
+            <span class="live-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#0F1A2E] rounded-full"></span>
+          </button>
+          <button type="button" onclick="showToast('Dashboard refreshed')" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button type="button" onclick="goScreen('screen-auction')" class="relative w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border border-[#0F1A2E]"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-scroll flex-1 overflow-y-auto px-3 py-3 space-y-3">
+        <!-- Date & Branch Filter Card -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2 text-[12px] font-semibold text-slate-800">
+              <span>📅</span>
+              <span>31 Dec 2026</span>
+            </div>
+            <button type="button" onclick="showToast('Branch: All Branches (3)')" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between text-[12px] font-semibold text-slate-800">
+              <span class="truncate">All Branches (3)</span>
+              <span class="text-slate-400">▾</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-4 bg-slate-100 rounded-xl p-1 gap-1 text-[11px] font-bold">
+            <button type="button" onclick="showToast('Showing Today')" class="bg-white text-[#2563EB] shadow-sm rounded-lg py-1.5">Today</button>
+            <button type="button" onclick="showToast('Showing Yesterday')" class="text-slate-500 rounded-lg py-1.5">Yesterday</button>
+            <button type="button" onclick="showToast('Showing 7 Days')" class="text-slate-500 rounded-lg py-1.5">7 Days</button>
+            <button type="button" onclick="showToast('Showing Month')" class="text-slate-500 rounded-lg py-1.5">Month</button>
+          </div>
+        </div>
+
+        <!-- Orders & Hamali Card -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">📋</div>
+            <h2 class="text-[14px] font-bold text-[#0F1A2E]">Orders &amp; Hamali</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div onclick="goScreen('screen-auction')" class="bg-[#F0FDF4] border border-emerald-100 rounded-xl p-3 cursor-pointer active:scale-[0.98] transition">
+              <div class="flex items-start justify-between text-[11px] font-semibold text-slate-700 mb-2">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Total Purchase Orders</span>
+                <span>📄</span>
+              </div>
+              <div id="dashPoValue" class="text-[17px] font-extrabold text-[#0F1A2E] mb-1">₹18,55,000</div>
+              <span class="inline-block bg-white border border-emerald-200 text-emerald-700 text-[10.5px] font-bold px-2 py-0.5 rounded-full">1</span>
+            </div>
+
+            <div class="bg-[#EFF6FF] border border-blue-100 rounded-xl p-3">
+              <div class="flex items-start justify-between text-[11px] font-semibold text-slate-700 mb-2">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Total Purchase Invoices</span>
+                <span>🧾</span>
+              </div>
+              <div class="text-[17px] font-extrabold text-[#0F1A2E] mb-1">₹0</div>
+              <span class="inline-block bg-white border border-blue-200 text-blue-700 text-[10.5px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </div>
+
+            <div class="bg-[#FEF2F2] border border-rose-100 rounded-xl p-3">
+              <div class="flex items-start justify-between text-[11px] font-semibold text-slate-700 mb-2">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Total Sales Orders</span>
+                <span>📈</span>
+              </div>
+              <div class="text-[17px] font-extrabold text-[#0F1A2E] mb-1">₹0</div>
+              <span class="inline-block bg-white border border-rose-200 text-rose-700 text-[10.5px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </div>
+
+            <div class="bg-[#ECFDF5] border border-teal-100 rounded-xl p-3">
+              <div class="flex items-start justify-between text-[11px] font-semibold text-slate-700 mb-2">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Total Sales Invoices</span>
+                <span>📑</span>
+              </div>
+              <div class="text-[17px] font-extrabold text-[#0F1A2E] mb-1">₹0</div>
+              <span class="inline-block bg-white border border-teal-200 text-teal-700 text-[10.5px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </div>
+          </div>
+
+          <div class="mt-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-purple-100 text-purple-700 flex items-center justify-center text-xs">🛒</span>
+              <span class="text-[12px] font-bold text-[#0F1A2E]">Total Hamali</span>
+              <span class="bg-purple-100 text-purple-700 text-[9.5px] font-bold px-2 py-0.5 rounded-full">0 Entries</span>
+            </div>
+            <span class="text-[13px] font-extrabold text-[#0F1A2E]">₹0</span>
+          </div>
+        </div>
+
+        <!-- Inward Card -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center text-sm">🚚</div>
+              <h2 class="text-[14px] font-bold text-[#0F1A2E]">Inward</h2>
+            </div>
+            <button type="button" onclick="showToast('Opening Inward register')" class="text-[11.5px] font-bold text-amber-600">View All ›</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 2: AUCTION MANAGEMENT
+         ================================================================ -->
+    <section id="screen-auction" class="screen">
+      <header class="bg-[#0F1A2E] text-white px-3.5 pt-3 pb-3.5 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="goScreen('screen-dashboard')" class="w-8 h-8 rounded-full bg-white text-[#0F1A2E] flex items-center justify-center font-bold text-base flex-shrink-0">←</button>
+          <div class="min-w-0">
+            <div class="text-[15px] font-bold truncate">Auction Management</div>
+            <div class="text-[10.5px] text-slate-300 truncate">All Bids • Quotes • PO Conversion</div>
+          </div>
+        </div>
+        <button type="button" onclick="goScreen('screen-create')" class="bg-[#2563EB] hover:bg-blue-500 text-white text-[11px] font-bold px-3 py-2 rounded-full whitespace-nowrap">+ Add New</button>
+      </header>
+
+      <div class="bg-white border-b border-slate-200 px-3 py-2.5 flex items-center gap-2 flex-shrink-0">
+        <input id="bidSearchInput" type="text" oninput="renderAuctionScreen()" placeholder="Search bid, crop, warehouse..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-[12px] bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+        <div class="relative">
+          <button type="button" onclick="toggleStatusDropdown()" id="statusFilterBtn" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11.5px] font-bold text-[#0F1A2E] whitespace-nowrap">
+            All ▾
+          </button>
+          <div id="statusDropdownMenu" class="hidden absolute right-0 top-10 w-44 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 space-y-1 z-30 text-[12px]">
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="LIVE" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> Live</label>
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="CLOSED" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> Closed</label>
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="APPROVED" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> Approved</label>
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="CONVERT_PO" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> Convert to PO</label>
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="PO_ISSUED" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> PO Issued</label>
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="CANCELLED" onchange="onStatusFilterChange()" class="status-chk accent-[#2563EB]" /> Cancelled</label>
+          </div>
+        </div>
+      </div>
+
+      <main id="bidsListContainer" class="app-scroll flex-1 overflow-y-auto px-3 py-3 space-y-3"></main>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 3: ADD NEW REQUIREMENT (1/2)
+         ================================================================ -->
+    <section id="screen-create" class="screen">
+      <header class="bg-[#0F1A2E] text-white px-3.5 pt-3 pb-3.5 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="goScreen('screen-auction')" class="w-8 h-8 rounded-full bg-white text-[#0F1A2E] flex items-center justify-center font-bold text-base">←</button>
+          <div>
+            <div class="text-[15px] font-bold">Add New Requirement</div>
+            <div class="text-[10.5px] text-slate-300">Global defaults &amp; crop breakdown</div>
+          </div>
+        </div>
+        <span class="bg-white/15 border border-white/25 text-[10.5px] font-bold px-2.5 py-1 rounded-full">1/2</span>
+      </header>
+
+      <main class="app-scroll flex-1 overflow-y-auto px-3 py-3 space-y-3 pb-24">
+        <!-- Collapsible Well-Aligned Global Admin Settings Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div onclick="toggleCreateGlobal()" class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-[#2563EB] uppercase tracking-wider">
+                <span>⚙</span>
+                <span>Global Admin Settings</span>
+              </div>
+              <div id="createGlobalSummary" class="text-[10px] text-slate-500 font-semibold truncate mt-0.5">Freight • Rank • Counter • Lab • GST Exc • Rev 3</div>
+            </div>
+            <span id="createGlobalChevron" class="text-[10.5px] font-bold text-[#2563EB] bg-[#EEF4FF] border border-blue-200 px-2.5 py-1 rounded-full flex-shrink-0">Edit ▾</span>
+          </div>
+
+          <div id="createGlobalBody" class="hidden px-3 pb-3 pt-2.5 border-t border-slate-100 bg-slate-50/50 space-y-2.5">
+            <!-- Clean 2x2 Checkbox Grid -->
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-[#0F1A2E]">
+              <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                <input id="gFreight" type="checkbox" checked onchange="syncCreateGlobalSummary()" class="accent-[#2563EB] w-3.5 h-3.5 flex-shrink-0" />
+                <span class="truncate">🚚 Include Freight</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                <input id="gRank" type="checkbox" checked onchange="syncCreateGlobalSummary()" class="accent-[#2563EB] w-3.5 h-3.5 flex-shrink-0" />
+                <span class="truncate">📊 Show Live Rank</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                <input id="gCounter" type="checkbox" checked onchange="syncCreateGlobalSummary()" class="accent-[#2563EB] w-3.5 h-3.5 flex-shrink-0" />
+                <span class="truncate">⇄ Counter Price</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                <input id="gLab" type="checkbox" checked onchange="syncCreateGlobalSummary()" class="accent-[#2563EB] w-3.5 h-3.5 flex-shrink-0" />
+                <span class="truncate">🧪 Lab Report PDF</span>
+              </label>
+            </div>
+
+            <!-- Aligned 2-col: GST / Max Revisions -->
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <label class="block text-[9.5px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">GST Mode</label>
+                <select id="gGst" onchange="syncCreateGlobalSummary()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-bold bg-white focus:outline-none focus:border-[#2563EB]">
+                  <option value="Exclusive" selected>GST Exclusive</option>
+                  <option value="Inclusive">GST Inclusive</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9.5px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Max Revisions</label>
+                <input id="gRev" type="number" min="1" value="3" onchange="syncCreateGlobalSummary()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-bold bg-white focus:outline-none focus:border-[#2563EB]" placeholder="3" />
+              </div>
+            </div>
+
+            <!-- Closing Date Quick Chips (+2d, +3d, +7d, Custom) + Editable Fields -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider">Closing Date &amp; Time</label>
+                <div class="flex gap-1">
+                  <button type="button" onclick="setCreateClosingChip(this, '2027-01-02')" class="c-close-chip bg-[#EEF4FF] border border-[#2563EB] text-[#2563EB] px-2 py-0.5 rounded-md text-[9.5px] font-bold">+2d</button>
+                  <button type="button" onclick="setCreateClosingChip(this, '2027-01-03')" class="c-close-chip bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md text-[9.5px] font-bold">+3d</button>
+                  <button type="button" onclick="setCreateClosingChip(this, '2027-01-07')" class="c-close-chip bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md text-[9.5px] font-bold">+7d</button>
+                  <button type="button" onclick="setCreateClosingChip(this, 'CUSTOM')" class="c-close-chip bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md text-[9.5px] font-bold">Custom</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <input id="gDate" type="date" value="2027-01-02" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl font-semibold bg-white focus:outline-none focus:border-[#2563EB]" />
+                <input id="gTime" type="time" value="17:00" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl font-semibold bg-white focus:outline-none focus:border-[#2563EB]" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Header with "+ Add Crop" beside "Crops & Warehouses" -->
+        <div class="flex items-center justify-between px-0.5 pt-0.5">
+          <div class="text-[11px] font-extrabold text-[#2563EB] uppercase tracking-wider">Crops &amp; Warehouses</div>
+          <button type="button" onclick="addNewCropCard()" class="bg-[#EEF4FF] border border-blue-200 text-[#2563EB] hover:bg-blue-100 text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap active:scale-95 transition">
+            + Add Crop
+          </button>
+        </div>
+
+        <div id="createCropsContainer" class="space-y-3"></div>
+      </main>
+
+      <!-- Bottom Sticky Footer: Summary on Left, "Next: Share →" on Right -->
+      <div class="absolute bottom-11 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 z-20">
+        <div id="createFooterSummary" class="text-[11.5px] font-extrabold text-[#0F1A2E] truncate">1 Crop • 600 Qtl</div>
+        <button type="button" onclick="validateAndProceedToShare()" class="bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-[12.5px] px-4 py-2 rounded-xl whitespace-nowrap active:scale-95 transition">
+          Next: Share →
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 4: SHARE TO VENDORS (2/2)
+         ================================================================ -->
+    <section id="screen-share-vendors" class="screen">
+      <header class="bg-[#0F1A2E] text-white px-3.5 pt-3 pb-3.5 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="goScreen('screen-auction')" class="w-8 h-8 rounded-full bg-white text-[#0F1A2E] flex items-center justify-center font-bold text-base">←</button>
+          <div>
+            <div class="text-[15px] font-bold">Share to Vendors</div>
+            <div class="text-[10.5px] text-slate-300">Filter audience &amp; invite</div>
+          </div>
+        </div>
+        <span class="bg-white/15 text-[10.5px] font-bold px-2.5 py-1 rounded-full">2/2</span>
+      </header>
+
+      <!-- Compact One-Tap Filter Bar (Category, State, City) -->
+      <div class="bg-white border-b border-slate-200 px-3 py-2 flex-shrink-0 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="svChipCat" onclick="toggleSvFilterPanel('cat')" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#0F1A2E] flex items-center justify-center gap-1 whitespace-nowrap">
+            <span>🏷</span><span id="svChipCatLabel">Category</span>
+          </button>
+          <button type="button" id="svChipState" onclick="toggleSvFilterPanel('state')" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#0F1A2E] flex items-center justify-center gap-1 whitespace-nowrap">
+            <span>🗺</span><span id="svChipStateLabel">State</span>
+          </button>
+          <button type="button" id="svChipCity" onclick="toggleSvFilterPanel('city')" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#0F1A2E] flex items-center justify-center gap-1 whitespace-nowrap">
+            <span>🏙</span><span id="svChipCityLabel">City</span>
+          </button>
+        </div>
+
+        <!-- Inline Search / Select-All Filter Panel -->
+        <div id="svFilterPanel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
+          <div class="flex items-center gap-1.5">
+            <input id="svInlineFilterSearch" type="text" oninput="renderSvFilterPanel()" placeholder="Search options..." class="flex-1 px-2.5 py-1 border border-slate-300 rounded-lg text-[11px] bg-white focus:outline-none focus:border-[#2563EB]" />
+            <button type="button" onclick="toggleAllSvFilterPanel()" class="px-2 py-1 rounded-lg bg-[#EEF4FF] text-[#2563EB] text-[10.5px] font-bold whitespace-nowrap">Select All</button>
+            <button type="button" onclick="clearSvFilterPanel()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-[10.5px] font-bold whitespace-nowrap">Clear</button>
+          </div>
+          <div id="svFilterPanelOptions" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto app-scroll"></div>
+        </div>
+
+        <!-- Searchable Vendor List Input -->
+        <input id="svVendorSearch" type="text" oninput="renderSvVendors()" placeholder="Search vendors by name, role, city..." class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-[12px] bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+      </div>
+
+      <!-- 75%+ Dedicated Searchable Vendor List -->
+      <main id="svVendorsList" class="app-scroll flex-1 overflow-y-auto px-3 py-2.5 space-y-1.5 pb-24"></main>
+
+      <div class="absolute bottom-11 left-0 right-0 bg-white border-t border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 z-20">
+        <span id="svSelectedCount" class="text-[12px] font-extrabold text-[#0F1A2E]">0 Vendors Selected</span>
+        <button type="button" onclick="confirmShareVendors()" class="bg-[#2563EB] hover:bg-blue-700 text-white text-[12px] font-bold px-4 py-2 rounded-xl">Submit &amp; Share</button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 5: VENDOR QUOTES (RANK-WISE)
+         ================================================================ -->
+    <section id="screen-quotes" class="screen">
+      <header class="bg-[#0F1A2E] text-white px-3.5 pt-3 pb-3.5 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="goScreen('screen-auction')" class="w-8 h-8 rounded-full bg-white text-[#0F1A2E] flex items-center justify-center font-bold text-base flex-shrink-0">←</button>
+          <div class="min-w-0">
+            <div id="quoteScreenTitle" class="text-[14.5px] font-bold truncate">Vendor Quotes</div>
+            <div id="quoteScreenSub" class="text-[10.5px] text-slate-300 truncate">Review quotes &amp; approve</div>
+          </div>
+        </div>
+        <button type="button" onclick="openShareSheet(selectedBidId)" class="bg-white/15 border border-white/25 text-white text-[10.5px] font-bold px-2.5 py-1.5 rounded-full flex-shrink-0">↗ Share</button>
+      </header>
+
+      <main class="app-scroll flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
+        <div id="quoteBidSummary" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-[11.5px]"></div>
+        <div id="quotesListContainer" class="space-y-2"></div>
+      </main>
+    </section>
+
+    <!-- MODAL: SHARE VENDORS FILTER POPUP -->
+    <div id="modalSvFilters" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full max-h-[82%] rounded-t-3xl p-4 flex flex-col gap-3 overflow-y-auto app-scroll">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div class="text-[15px] font-extrabold text-[#0F1A2E]">Filter Vendors</div>
+            <div class="text-[11px] text-slate-500">Select Category, State &amp; City</div>
+          </div>
+          <button type="button" onclick="closeModal('modalSvFilters')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div id="svFilterModalBody" class="space-y-3"></div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="resetSvFilters()" class="bg-slate-100 text-slate-700 font-bold text-[12px] py-2.5 rounded-xl">Reset All</button>
+          <button type="button" onclick="applySvFilters()" class="bg-[#2563EB] text-white font-bold text-[12px] py-2.5 rounded-xl">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: QUOTE DECISION -->
+    <div id="modalQuoteDecision" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full max-h-[88%] rounded-t-3xl p-4 flex flex-col gap-3 overflow-y-auto app-scroll">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div id="decVendorName" class="text-[15px] font-extrabold text-[#0F1A2E]">Vendor</div>
+            <div id="decVendorMeta" class="text-[11px] text-slate-500">Meta</div>
+          </div>
+          <button type="button" onclick="closeModal('modalQuoteDecision')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div id="decDynamicBody" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: ATTACHMENT PREVIEW (DOCUMENT / PHOTO / VIDEO) -->
+    <div id="modalDocPreview" class="hidden absolute inset-0 bg-[#0F1A2E]/75 z-[60] flex items-center justify-center p-4">
+      <div class="sheet-animate bg-white w-full rounded-3xl p-4 space-y-3 shadow-2xl">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div class="min-w-0">
+            <span id="prevBadge" class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 uppercase">DOCUMENT</span>
+            <div id="prevTitle" class="text-[14px] font-extrabold text-[#0F1A2E] mt-1 truncate">Attachment.pdf</div>
+          </div>
+          <button type="button" onclick="closeModal('modalDocPreview')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center flex-shrink-0">✕</button>
+        </div>
+        <div id="prevMediaBox" class="bg-[#0F1A2E] text-white rounded-2xl p-6 flex flex-col items-center justify-center gap-2 text-center min-h-[170px]"></div>
+        <div id="prevNote" class="text-[11.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 leading-relaxed"></div>
+        <button type="button" onclick="closeModal('modalDocPreview')" class="w-full bg-[#2563EB] text-white font-bold text-[12px] py-2.5 rounded-xl">Close Preview</button>
+      </div>
+    </div>
+
+    <!-- MODAL: SHARE LINK -->
+    <div id="modalShare" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full rounded-t-3xl p-4 space-y-3">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div id="shareModalTitle" class="text-[15px] font-extrabold text-[#0F1A2E]">Share Bid</div>
+            <div class="text-[11px] text-slate-500">Send link to vendors via social apps</div>
+          </div>
+          <button type="button" onclick="closeModal('modalShare')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div id="shareLinkBox" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11.5px] font-semibold text-[#2563EB] break-all"></div>
+        <div class="grid grid-cols-5 gap-2 text-center text-[10px] font-bold">
+          <button type="button" onclick="copyShareLink()" class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-100">📋<span>Copy</span></button>
+          <button type="button" onclick="openSocialApp('whatsapp')" class="flex flex-col items-center gap-1 p-2 rounded-xl bg-emerald-50 text-emerald-700">💬<span>WhatsApp</span></button>
+          <button type="button" onclick="openSocialApp('telegram')" class="flex flex-col items-center gap-1 p-2 rounded-xl bg-sky-50 text-sky-700">✈️<span>Telegram</span></button>
+          <button type="button" onclick="openSocialApp('sms')" class="flex flex-col items-center gap-1 p-2 rounded-xl bg-indigo-50 text-indigo-700">✉️<span>SMS</span></button>
+          <button type="button" onclick="openSocialApp('email')" class="flex flex-col items-center gap-1 p-2 rounded-xl bg-rose-50 text-rose-700">📧<span>Email</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PER-WAREHOUSE OPTIONS OVERRIDE -->
+    <div id="modalWhOptions" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full rounded-t-3xl p-4 space-y-3">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div class="text-[14.5px] font-extrabold text-[#0F1A2E]">⚙ Warehouse Options</div>
+            <div id="whOptSub" class="text-[11px] text-slate-500">Override settings for this warehouse</div>
+          </div>
+          <button type="button" onclick="closeModal('modalWhOptions')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer"><input id="woFreight" type="checkbox" class="accent-[#2563EB]" /> Include Freight</label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer"><input id="woRank" type="checkbox" class="accent-[#2563EB]" /> Live Rank</label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer"><input id="woCounter" type="checkbox" class="accent-[#2563EB]" /> Counter Price</label>
+          <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 cursor-pointer"><input id="woLab" type="checkbox" class="accent-[#2563EB]" /> Lab PDF</label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11.5px]">
+          <select id="woGst" class="px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-slate-50">
+            <option value="Exclusive">GST Exclusive</option>
+            <option value="Inclusive">GST Inclusive</option>
+          </select>
+          <input id="woRev" type="number" min="1" placeholder="Max Rev" class="px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-slate-50" />
+        </div>
+        <button type="button" onclick="saveWhOptions()" class="w-full bg-[#2563EB] text-white font-bold text-[12.5px] py-2.5 rounded-xl">Save Options</button>
+      </div>
+    </div>
+
+    <!-- MODAL: LAB REPORT & TEST PARAMETERS -->
+    <div id="modalLabParams" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full max-h-[82%] rounded-t-3xl p-4 flex flex-col gap-3 overflow-y-auto app-scroll">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div class="text-[14.5px] font-extrabold text-[#0F1A2E]">🧪 Lab Report &amp; Test Parameters</div>
+            <div id="labModalSub" class="text-[11px] text-slate-500">Define required quality specs for bidders</div>
+          </div>
+          <button type="button" onclick="closeModal('modalLabParams')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <label class="flex items-center justify-between gap-2 bg-[#EEF4FF] border border-blue-200 rounded-xl px-3 py-2 text-[11.5px] font-bold text-[#0F1A2E] cursor-pointer">
+          <span>Mandatory Lab Report PDF Upload</span>
+          <input id="labReqChk" type="checkbox" class="accent-[#2563EB] w-4 h-4" />
+        </label>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-extrabold text-slate-500 uppercase tracking-wider">Test Parameters</span>
+            <button type="button" onclick="addLabParamRow()" class="text-[10.5px] font-bold text-[#2563EB] bg-[#EEF4FF] border border-blue-200 px-2.5 py-0.5 rounded-full">+ Add Param</button>
+          </div>
+          <div id="labParamsList" class="space-y-1.5"></div>
+        </div>
+        <button type="button" onclick="saveLabParams()" class="w-full bg-[#2563EB] text-white font-bold text-[12.5px] py-2.5 rounded-xl">Save Parameters</button>
+      </div>
+    </div>
+
+    <!-- MODAL: PO SUMMARY -->
+    <div id="modalPO" class="hidden absolute inset-0 bg-[#0F1A2E]/60 z-50 flex items-end">
+      <div class="sheet-animate bg-white w-full rounded-t-3xl p-4 space-y-3">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-2">
+          <div>
+            <span class="bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-0.5 rounded-full">PO Issued</span>
+            <div id="poModalNumber" class="text-[16px] font-extrabold text-[#0F1A2E] mt-1">PO-2026-411</div>
+          </div>
+          <button type="button" onclick="closeModal('modalPO')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div id="poModalBody" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-[12px]"></div>
+        <button type="button" onclick="closeModal('modalPO'); showToast('PO Summary shared')" class="w-full bg-[#2563EB] text-white font-bold text-[12.5px] py-2.5 rounded-xl">↗ Share PO PDF</button>
+      </div>
+    </div>
+
+    <div class="android-nav">
+      <button type="button" onclick="showToast('Recent Apps')" class="w-10 h-8 flex items-center justify-center text-slate-400">☰</button>
+      <button type="button" onclick="goScreen('screen-dashboard')" class="w-10 h-8 flex items-center justify-center text-slate-500">▢</button>
+      <button type="button" onclick="handleBackNav()" class="w-10 h-8 flex items-center justify-center text-slate-500">‹</button>
+    </div>
+  </div>
+
+  <script>
+    let currentScreen = 'screen-dashboard';
+    let selectedStatuses = [];
+    let selectedBidId = null;
+    let selectedQuoteId = null;
+    let shareBidId = null;
+    let activeSvPanel = null;
+
+    const svFilters = {
+      cat: ['Farmer', 'Trader', 'Broker', 'Miller'],
+      state: ['Karnataka', 'Maharashtra'],
+      city: ['Hubballi', 'Dharwad', 'Belagavi', 'Davanagere']
+    };
+    let svSelected = { cat: [...svFilters.cat], state: [...svFilters.state], city: [...svFilters.city] };
+    const svVendors = [
+      { id: 'V1', name: 'Thejaswini A', cat: 'Broker', state: 'Karnataka', city: 'Hubballi', checked: false },
+      { id: 'V2', name: 'GURU Agro', cat: 'Farmer', state: 'Karnataka', city: 'Dharwad', checked: false },
+      { id: 'V3', name: 'Shree Balaji Traders', cat: 'Trader', state: 'Karnataka', city: 'Belagavi', checked: false },
+      { id: 'V4', name: 'Kaveri Grain House', cat: 'Miller', state: 'Karnataka', city: 'Davanagere', checked: false },
+      { id: 'V5', name: 'Deccan Harvest', cat: 'Trader', state: 'Maharashtra', city: 'Hubballi', checked: false }
+    ];
+
+    let createCrops = [
+      {
+        id: 1,
+        name: 'Soyabean — Grade A',
+        qty: 600,
+        rateType: 'FIXED',
+        rate: 3250,
+        minRate: 3150,
+        maxRate: 3320,
+        labRequired: true,
+        labParams: [
+          { name: 'Moisture %', limit: '≤ 12%' },
+          { name: 'Foreign Matter %', limit: '≤ 1.0%' },
+          { name: 'Damaged Grains %', limit: '≤ 2.0%' }
+        ],
+        warehouses: []
+      }
+    ];
+    let nextCreateCropId = 2;
+    let editLabCropIdx = null;
+
+    let bids = [
+      {
+        id: 'BID-2026-009',
+        status: 'LIVE',
+        sharedCount: 18,
+        rateDisplay: '₹3,250/qtl',
+        rateNum: 3250,
+        items: [{ crop: 'Soyabean — Grade A', wh: 'Hubballi Central Silo #1', qty: 600 }],
+        quotes: [
+          {
+            id: 'Q-901', vendor: 'Thejaswini A', role: 'Broker', city: 'Hubballi', rate: 3180, qty: 600, lab: 'Moisture 11.9%', rev: '1/3', status: 'PENDING', remark: '',
+            attachments: [
+              { type: 'DOCUMENT', name: 'Soyabean_Lab_Report.pdf', note: 'Moisture 11.9% • Foreign Matter 0.8% • FAQ Grade A' },
+              { type: 'PHOTO', name: 'Lot_Sample_Hubballi.jpg', note: 'Cleaned graded lot ready for loading at Hubballi' },
+              { type: 'VIDEO', name: 'Bag_Weighment_Clip.mp4', note: '18s clip showing weighment and stitched bags' }
+            ]
+          },
+          {
+            id: 'Q-902', vendor: 'GURU Agro', role: 'Farmer', city: 'Dharwad', rate: 3210, qty: 500, lab: 'Moisture 12.1%', rev: '2/3', status: 'PENDING', remark: '',
+            attachments: [
+              { type: 'PHOTO', name: 'Harvest_Bag_Sample.jpg', note: 'Freshly bagged Soyabean lot at Dharwad farm' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'BID-2026-014',
+        status: 'LIVE',
+        sharedCount: 24,
+        rateDisplay: 'Multi-Rate',
+        rateNum: 2800,
+        items: [
+          { crop: 'Soyabean — Grade A', wh: 'Hubballi Central Silo #1', qty: 300 },
+          { crop: 'Soyabean — Grade A', wh: 'Dharwad North Godown #2', qty: 200 },
+          { crop: 'Maize (Yellow) — Feed', wh: 'Belagavi Warehouse Unit 2', qty: 400 }
+        ],
+        quotes: [
+          {
+            id: 'Q-141', vendor: 'Shree Balaji Traders', role: 'Trader', city: 'Hubballi', rate: 2790, qty: 900, rev: '1/3', status: 'PENDING',
+            attachments: [
+              { type: 'DOCUMENT', name: 'Composite_Lab_Cert.pdf', note: 'All 3 warehouse lots tested and certified' },
+              { type: 'VIDEO', name: 'Godown_Stock_Video.mp4', note: '24s video of stacked inventory ready for dispatch' }
+            ],
+            cropQuotes: [
+              { id: 'CQ1', crop: 'Soyabean — Grade A', wh: 'Hubballi Central Silo #1', offeredQty: 300, acceptedQty: 300, rate: 3190, lab: 'Moisture 11.8%', status: 'PENDING', remark: '' },
+              { id: 'CQ2', crop: 'Soyabean — Grade A', wh: 'Dharwad North Godown #2', offeredQty: 200, acceptedQty: 200, rate: 3205, lab: 'Moisture 12.0%', status: 'PENDING', remark: '' },
+              { id: 'CQ3', crop: 'Maize (Yellow) — Feed', wh: 'Belagavi Warehouse Unit 2', offeredQty: 400, acceptedQty: 400, rate: 2140, lab: 'Moisture 12.2%', status: 'PENDING', remark: '' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'BID-2026-008',
+        status: 'APPROVED',
+        sharedCount: 12,
+        rateDisplay: '₹2,540/qtl',
+        rateNum: 2540,
+        winner: 'Shree Balaji Agro',
+        items: [{ crop: 'Sharbati Wheat — Milling', wh: 'Belagavi Warehouse Unit 2', qty: 500 }],
+        quotes: []
+      },
+      {
+        id: 'BID-2026-007',
+        status: 'PO_ISSUED',
+        poNumber: 'PO-2026-411',
+        sharedCount: 14,
+        rateDisplay: '₹7,420/qtl',
+        rateNum: 7420,
+        winner: 'Annapurna Merchants',
+        items: [{ crop: 'Toor Dal — Unpolished FAQ', wh: 'Hubballi Central Silo #1', qty: 250 }],
+        quotes: []
+      }
+    ];
+
+    function goScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      currentScreen = id;
+      if (id === 'screen-auction') renderAuctionScreen();
+      if (id === 'screen-create') renderCreateCrops();
+      if (id === 'screen-share-vendors') {
+        activeSvPanel = null;
+        document.getElementById('svFilterPanel')?.classList.add('hidden');
+        renderSvVendors();
+      }
+      if (id === 'screen-quotes') renderQuotesScreen();
+    }
+
+    function handleBackNav() {
+      if (currentScreen === 'screen-auction') goScreen('screen-dashboard');
+      else if (currentScreen === 'screen-create' || currentScreen === 'screen-share-vendors' || currentScreen === 'screen-quotes') goScreen('screen-auction');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function showToast(msg, icon = '✓') {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function toggleStatusDropdown() {
+      document.getElementById('statusDropdownMenu').classList.toggle('hidden');
+    }
+
+    function onStatusFilterChange() {
+      selectedStatuses = Array.from(document.querySelectorAll('.status-chk:checked')).map(c => c.value);
+      document.getElementById('statusFilterBtn').textContent = selectedStatuses.length ? `${selectedStatuses.length} Selected ▾` : 'All ▾';
+      renderAuctionScreen();
+    }
+
+    function statusBadge(st) {
+      const map = {
+        LIVE: 'bg-emerald-100 text-emerald-700',
+        CLOSED: 'bg-slate-200 text-slate-700',
+        APPROVED: 'bg-blue-100 text-blue-700',
+        CONVERT_PO: 'bg-indigo-100 text-indigo-700',
+        PO_ISSUED: 'bg-purple-100 text-purple-700',
+        CANCELLED: 'bg-red-100 text-red-700'
+      };
+      return `<span class="${map[st] || 'bg-slate-100 text-slate-600'} text-[9.5px] font-extrabold px-2 py-0.5 rounded-full">${st.replace('_', ' ')}</span>`;
+    }
+
+    function renderAuctionScreen() {
+      const q = (document.getElementById('bidSearchInput')?.value || '').toLowerCase();
+      const filtered = bids.filter(b => {
+        const matchSt = !selectedStatuses.length || selectedStatuses.includes(b.status);
+        const text = `${b.id} ${b.items.map(i => i.crop + ' ' + i.wh).join(' ')}`.toLowerCase();
+        return matchSt && text.includes(q);
+      });
+      const container = document.getElementById('bidsListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-[12px] text-slate-400 border border-slate-200">No matching bids found.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(b => {
+        const isMulti = b.items.length > 1;
+        const body = isMulti
+          ? `<div class="space-y-1 bg-slate-50 border border-slate-200 rounded-xl p-2 text-[11px]">${b.items.map(i => `<div class="flex justify-between gap-2"><span class="font-bold text-[#0F1A2E] truncate">${i.crop}</span><span class="text-slate-500 flex-shrink-0">${i.wh.split(' ')[0]} • ${i.qty} Qtl</span></div>`).join('')}</div>`
+          : `<div><div class="text-[13.5px] font-extrabold text-[#0F1A2E]">${b.items[0].crop} • ${b.items[0].qty} Qtl</div><div class="text-[11px] text-slate-500">${b.items[0].wh}</div></div>`;
+
+        let footer = '';
+        if (b.status === 'LIVE') {
+          footer = `
+            <div onclick="openQuotesForBid('${b.id}')" class="bg-[#EEF4FF] border border-blue-200 rounded-xl px-3 py-1.5 flex items-center justify-between cursor-pointer">
+              <span class="text-[11px] font-bold text-[#1E3A8A]">📊 ${b.quotes.length} quotes • ${b.sharedCount} shared</span>
+              <span class="text-[10.5px] font-bold text-[#2563EB]">View ›</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" onclick="openShareScreenDirect('${b.id}')" class="bg-slate-100 text-[#0F1A2E] text-[10.5px] font-bold py-1.5 rounded-xl">Share Vendors</button>
+              <button type="button" onclick="openShareSheet('${b.id}')" class="bg-[#EEF4FF] text-[#2563EB] text-[10.5px] font-bold py-1.5 rounded-xl">↗ Share Link</button>
+            </div>`;
+        } else if (b.status === 'APPROVED') {
+          footer = `
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <span class="text-[11px] text-slate-600 truncate">Winner: <strong>${b.winner || '—'}</strong></span>
+              <button type="button" onclick="convertBidToPO('${b.id}')" class="bg-emerald-600 text-white text-[10.5px] font-bold px-3 py-1.5 rounded-xl">Convert to PO →</button>
+            </div>`;
+        } else if (b.status === 'PO_ISSUED' || b.status === 'CONVERT_PO') {
+          footer = `
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <span class="text-[11px] font-bold text-purple-700">✓ ${b.poNumber || 'PO Issued'}</span>
+              <button type="button" onclick="openPOModal('${b.id}')" class="bg-slate-100 text-[#0F1A2E] text-[10.5px] font-bold px-3 py-1.5 rounded-xl">View PO ›</button>
+            </div>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11.5px] font-extrabold text-[#2563EB]">${b.id}</span>
+                ${statusBadge(b.status)}
+              </div>
+              <span class="bg-[#EEF4FF] text-[#2563EB] text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg">${b.rateDisplay}</span>
+            </div>
+            ${body}
+            ${footer}
+          </div>`;
+      }).join('');
+    }
+
+    let editWhCropIdx = null;
+    let editWhIdx = null;
+
+    function toggleCreateGlobal() {
+      const body = document.getElementById('createGlobalBody');
+      const chev = document.getElementById('createGlobalChevron');
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? 'Edit ▾' : 'Hide ▴';
+    }
+
+    function setCreateClosingChip(btn, val) {
+      document.querySelectorAll('.c-close-chip').forEach(c => {
+        c.className = 'c-close-chip bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md text-[9.5px] font-bold';
+      });
+      btn.className = 'c-close-chip bg-[#EEF4FF] border border-[#2563EB] text-[#2563EB] px-2 py-0.5 rounded-md text-[9.5px] font-bold';
+      const dateInput = document.getElementById('gDate');
+      if (val === 'CUSTOM') {
+        dateInput.focus();
+        if (typeof dateInput.showPicker === 'function') {
+          try { dateInput.showPicker(); } catch (e) {}
+        }
+      } else {
+        dateInput.value = val;
+      }
+    }
+
+    function syncCreateGlobalSummary() {
+      const parts = [];
+      if (document.getElementById('gFreight')?.checked) parts.push('Freight');
+      if (document.getElementById('gRank')?.checked) parts.push('Rank');
+      if (document.getElementById('gCounter')?.checked) parts.push('Counter');
+      if (document.getElementById('gLab')?.checked) parts.push('Lab');
+      const gst = document.getElementById('gGst')?.value || 'Exclusive';
+      parts.push(`GST ${gst === 'Inclusive' ? 'Inc' : 'Exc'}`);
+      parts.push(`Rev ${document.getElementById('gRev')?.value || '3'}`);
+      const el = document.getElementById('createGlobalSummary');
+      if (el) el.textContent = parts.join(' • ');
+    }
+
+    function addNewCropCard() {
+      const cropNames = [
+        'Soyabean — Grade A',
+        'Maize (Yellow) — Feed',
+        'Sharbati Wheat — Milling',
+        'Toor Dal — Unpolished FAQ',
+        'Sona Masoori Paddy — Aged'
+      ];
+      const nextName = cropNames[createCrops.length % cropNames.length];
+      createCrops.push({
+        id: nextCreateCropId++,
+        name: nextName,
+        qty: 300,
+        rateType: 'FIXED',
+        rate: 2500,
+        minRate: 2400,
+        maxRate: 2600,
+        labRequired: document.getElementById('gLab')?.checked ?? true,
+        labParams: [
+          { name: 'Moisture %', limit: '≤ 12%' },
+          { name: 'Foreign Matter %', limit: '≤ 1.0%' }
+        ],
+        warehouses: []
+      });
+      renderCreateCrops();
+      showToast(`Added ${nextName.split('—')[0].trim()}`);
+    }
+
+    function removeCrop(cropId) {
+      if (createCrops.length <= 1) {
+        showToast('At least 1 crop is required', '!');
+        return;
+      }
+      createCrops = createCrops.filter(c => c.id !== cropId);
+      renderCreateCrops();
+      showToast('Crop removed', '✕');
+    }
+
+    function updateCreateCropField(cropIdx, field, val) {
+      const c = createCrops[cropIdx];
+      if (!c) return;
+      if (field === 'qty' || field === 'rate' || field === 'minRate' || field === 'maxRate') {
+        c[field] = Math.max(0, Number(val || 0));
+      } else {
+        c[field] = val;
+      }
+      renderCreateCrops();
+    }
+
+    function addWarehouseRow(cropIdx) {
+      const c = createCrops[cropIdx];
+      if (!c) return;
+      const alloc = c.warehouses.reduce((s, w) => s + Number(w.qty || 0), 0);
+      const rem = Number(c.qty || 0) - alloc;
+      if (c.qty <= 0) {
+        showToast('Enter crop required quantity first', '!');
+        return;
+      }
+      if (rem <= 0) {
+        showToast('Full quantity already allocated', '!');
+        return;
+      }
+      c.warehouses.push({
+        name: '',
+        qty: rem,
+        freight: document.getElementById('gFreight')?.checked ?? true,
+        rank: document.getElementById('gRank')?.checked ?? true,
+        counter: document.getElementById('gCounter')?.checked ?? true,
+        lab: document.getElementById('gLab')?.checked ?? true,
+        gst: document.getElementById('gGst')?.value || 'Exclusive',
+        rev: document.getElementById('gRev')?.value || '3'
+      });
+      renderCreateCrops();
+    }
+
+    function removeWarehouseRow(cropIdx, whIdx) {
+      const c = createCrops[cropIdx];
+      if (!c) return;
+      c.warehouses.splice(whIdx, 1);
+      renderCreateCrops();
+    }
+
+    function updateWarehouseField(cropIdx, whIdx, field, val) {
+      const c = createCrops[cropIdx];
+      const w = c?.warehouses[whIdx];
+      if (!w) return;
+      if (field === 'name') {
+        if (val && c.warehouses.some((x, i) => i !== whIdx && x.name === val)) {
+          showToast('Duplicate warehouse not allowed', '!');
+          renderCreateCrops();
+          return;
+        }
+        w.name = val;
+      } else if (field === 'qty') {
+        const otherSum = c.warehouses.reduce((s, x, i) => i === whIdx ? s : s + Number(x.qty || 0), 0);
+        const maxAllowed = Math.max(0, Number(c.qty || 0) - otherSum);
+        const parsed = Math.max(0, Number(val || 0));
+        if (parsed > maxAllowed) {
+          w.qty = maxAllowed;
+          showToast(`Capped to remaining ${maxAllowed} Qtl`, '!');
+        } else {
+          w.qty = parsed;
+        }
+      }
+      renderCreateCrops();
+    }
+
+    function openWhOptionsModal(cropIdx, whIdx) {
+      const c = createCrops[cropIdx];
+      const w = c?.warehouses[whIdx];
+      if (!w) return;
+      editWhCropIdx = cropIdx;
+      editWhIdx = whIdx;
+      document.getElementById('whOptSub').textContent = `${w.name || 'Warehouse'} • ${c.name}`;
+      document.getElementById('woFreight').checked = w.freight;
+      document.getElementById('woRank').checked = w.rank;
+      document.getElementById('woCounter').checked = w.counter;
+      document.getElementById('woLab').checked = w.lab;
+      document.getElementById('woGst').value = w.gst || 'Exclusive';
+      document.getElementById('woRev').value = w.rev || '3';
+      openModal('modalWhOptions');
+    }
+
+    function saveWhOptions() {
+      const c = createCrops[editWhCropIdx];
+      const w = c?.warehouses[editWhIdx];
+      if (!w) return;
+      w.freight = document.getElementById('woFreight').checked;
+      w.rank = document.getElementById('woRank').checked;
+      w.counter = document.getElementById('woCounter').checked;
+      w.lab = document.getElementById('woLab').checked;
+      w.gst = document.getElementById('woGst').value;
+      w.rev = document.getElementById('woRev').value || '3';
+      closeModal('modalWhOptions');
+      renderCreateCrops();
+      showToast('Warehouse options updated');
+    }
+
+    function openLabParamsModal(cropIdx) {
+      const c = createCrops[cropIdx];
+      if (!c) return;
+      editLabCropIdx = cropIdx;
+      if (!c.labParams) c.labParams = [];
+      document.getElementById('labModalSub').textContent = `${c.name} • Required test specs`;
+      document.getElementById('labReqChk').checked = c.labRequired !== false;
+      renderLabParamsRows();
+      openModal('modalLabParams');
+    }
+
+    function renderLabParamsRows() {
+      const c = createCrops[editLabCropIdx];
+      const list = document.getElementById('labParamsList');
+      if (!c || !list) return;
+      if (!c.labParams.length) {
+        list.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">No parameters added. Tap + Add Param.</div>`;
+        return;
+      }
+      list.innerHTML = c.labParams.map((p, i) => `
+        <div class="flex items-center gap-1.5">
+          <input type="text" value="${p.name}" oninput="updateLabParam(${i}, 'name', this.value)" placeholder="e.g. Moisture %" class="flex-1 min-w-0 px-2.5 py-1.5 border border-slate-300 rounded-xl text-[11px] font-semibold bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+          <input type="text" value="${p.limit}" oninput="updateLabParam(${i}, 'limit', this.value)" placeholder="≤ 12%" class="w-20 px-2 py-1.5 border border-slate-300 rounded-xl text-[11px] font-bold bg-slate-50 text-center focus:outline-none focus:border-[#2563EB]" />
+          <button type="button" onclick="removeLabParamRow(${i})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 text-[11px] font-bold flex-shrink-0">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addLabParamRow() {
+      const c = createCrops[editLabCropIdx];
+      if (!c) return;
+      c.labParams.push({ name: '', limit: '' });
+      renderLabParamsRows();
+    }
+
+    function updateLabParam(idx, field, val) {
+      const c = createCrops[editLabCropIdx];
+      if (c && c.labParams[idx]) c.labParams[idx][field] = val;
+    }
+
+    function removeLabParamRow(idx) {
+      const c = createCrops[editLabCropIdx];
+      if (!c) return;
+      c.labParams.splice(idx, 1);
+      renderLabParamsRows();
+    }
+
+    function saveLabParams() {
+      const c = createCrops[editLabCropIdx];
+      if (!c) return;
+      c.labRequired = document.getElementById('labReqChk').checked;
+      c.labParams = (c.labParams || []).filter(p => p.name.trim() !== '');
+      closeModal('modalLabParams');
+      renderCreateCrops();
+      showToast(`Saved ${c.labParams.length} lab parameter(s)`);
+    }
+
+    function renderCreateCrops() {
+      const container = document.getElementById('createCropsContainer');
+      if (!container) return;
+      const cropOptions = [
+        'Soyabean — Grade A',
+        'Maize (Yellow) — Feed',
+        'Sharbati Wheat — Milling',
+        'Toor Dal — Unpolished FAQ',
+        'Sona Masoori Paddy — Aged'
+      ];
+      const whOptions = [
+        'Hubballi Central Silo #1',
+        'Dharwad North Godown #2',
+        'Belagavi Warehouse Unit 2',
+        'Davanagere Agro Hub'
+      ];
+
+      container.innerHTML = createCrops.map((c, cIdx) => {
+        const alloc = c.warehouses.reduce((s, w) => s + Number(w.qty || 0), 0);
+        const rem = Math.max(0, Number(c.qty || 0) - alloc);
+        const full = Number(c.qty || 0) > 0 && alloc === Number(c.qty || 0);
+
+        const whRows = c.warehouses.map((w, wIdx) => `
+          <div class="flex items-center gap-1.5 py-1.5 border-t border-slate-100 first:border-t-0">
+            <select onchange="updateWarehouseField(${cIdx}, ${wIdx}, 'name', this.value)" class="flex-1 min-w-0 px-1.5 py-1 border-b border-slate-200 text-[11px] font-semibold bg-transparent text-[#0F1A2E] focus:outline-none focus:border-[#2563EB]">
+              <option value="">Select Warehouse...</option>
+              ${whOptions.map(name => `<option value="${name}" ${w.name === name ? 'selected' : ''}>${name}</option>`).join('')}
+            </select>
+            <input type="number" min="0" value="${w.qty}" onchange="updateWarehouseField(${cIdx}, ${wIdx}, 'qty', this.value)" class="w-14 px-1.5 py-1 border-b border-slate-200 text-[11px] font-extrabold bg-transparent text-center focus:outline-none focus:border-[#2563EB]" />
+            <button type="button" onclick="openWhOptionsModal(${cIdx}, ${wIdx})" title="Warehouse Options" class="w-6 h-6 rounded-md text-[#2563EB] hover:bg-blue-50 text-[11px] flex items-center justify-center flex-shrink-0">⚙</button>
+            <button type="button" onclick="removeWarehouseRow(${cIdx}, ${wIdx})" title="Remove Warehouse" class="w-6 h-6 rounded-md text-rose-500 hover:bg-rose-50 text-[11px] font-bold flex items-center justify-center flex-shrink-0">✕</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="text-[10.5px] font-extrabold text-[#2563EB] flex-shrink-0">#${cIdx + 1}</span>
+                <select onchange="updateCreateCropField(${cIdx}, 'name', this.value)" class="flex-1 min-w-0 text-[12.5px] font-extrabold text-[#0F1A2E] bg-transparent focus:outline-none truncate">
+                  ${cropOptions.map(name => `<option value="${name}" ${c.name === name ? 'selected' : ''}>${name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="openLabParamsModal(${cIdx})" title="Lab Report &amp; Test Parameters" class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563EB] text-[9.5px] font-bold whitespace-nowrap">
+                  🧪 ${(c.labParams && c.labParams.length) ? c.labParams.length + ' Params' : 'Lab'}
+                </button>
+                <button type="button" onclick="removeCrop(${c.id})" title="Remove Crop" class="px-1.5 py-0.5 rounded-md text-rose-500 hover:bg-rose-50 text-[11px] font-bold flex-shrink-0">🗑</button>
+              </div>
+            </div>
+
+            <!-- Compact Qty + Rate (Fixed / Range switch) above Warehouses -->
+            <div class="flex items-end gap-2 pt-0.5">
+              <div class="w-20 flex-shrink-0">
+                <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Qty (Qtl)</label>
+                <input type="number" min="1" value="${c.qty}" onchange="updateCreateCropField(${cIdx}, 'qty', this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[11.5px] font-extrabold bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between mb-0.5">
+                  <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">${c.rateType === 'RANGE' ? 'Range (₹/Qtl)' : 'Fixed (₹/Qtl)'}</label>
+                  <button type="button" onclick="updateCreateCropField(${cIdx}, 'rateType', '${c.rateType === 'RANGE' ? 'FIXED' : 'RANGE'}')" title="Switch Fixed / Range" class="text-[9px] font-extrabold text-[#2563EB] bg-[#EEF4FF] border border-blue-200 px-1.5 py-0.5 rounded-md leading-none active:scale-95 transition">
+                    ⇄ ${c.rateType === 'RANGE' ? 'Range' : 'Fixed'}
+                  </button>
+                </div>
+                ${c.rateType === 'RANGE' ? `
+                  <div class="grid grid-cols-2 gap-1">
+                    <input type="number" min="1" value="${c.minRate}" onchange="updateCreateCropField(${cIdx}, 'minRate', this.value)" placeholder="Min" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg text-[11px] font-bold bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+                    <input type="number" min="1" value="${c.maxRate}" onchange="updateCreateCropField(${cIdx}, 'maxRate', this.value)" placeholder="Max" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg text-[11px] font-bold bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+                  </div>
+                ` : `
+                  <input type="number" min="1" value="${c.rate}" onchange="updateCreateCropField(${cIdx}, 'rate', this.value)" placeholder="₹/Qtl" class="w-full px-2 py-1 border border-slate-300 rounded-lg text-[11.5px] font-extrabold bg-slate-50 focus:outline-none focus:border-[#2563EB]" />
+                `}
+              </div>
+            </div>
+
+            ${whRows ? `<div class="pt-0.5">${whRows}</div>` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <span class="text-[10px] font-bold ${full ? 'text-emerald-700' : 'text-amber-700'}">
+                ${alloc} / ${c.qty} Qtl
+              </span>
+              <button type="button" onclick="addWarehouseRow(${cIdx})" ${full ? 'disabled' : ''} class="px-2 py-0.5 rounded-md text-[10.5px] font-bold transition ${full ? 'text-emerald-700 cursor-not-allowed' : 'text-[#2563EB] hover:bg-blue-50'}">
+                ${full ? '✓ Allocated' : '+ Add Warehouse'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const totalQty = createCrops.reduce((s, c) => s + Number(c.qty || 0), 0);
+      const footerEl = document.getElementById('createFooterSummary');
+      if (footerEl) {
+        footerEl.textContent = `${createCrops.length} Crop${createCrops.length === 1 ? '' : 's'} • ${totalQty.toLocaleString('en-IN')} Qtl`;
+      }
+    }
+
+    function validateAndProceedToShare() {
+      for (let i = 0; i < createCrops.length; i++) {
+        const c = createCrops[i];
+        if (!c.qty || c.qty <= 0) {
+          showToast(`Enter valid quantity for ${c.name}`, '!');
+          return;
+        }
+        if (!c.warehouses.length) {
+          showToast(`Add at least 1 warehouse for ${c.name}`, '!');
+          return;
+        }
+        for (const w of c.warehouses) {
+          if (!w.name) {
+            showToast(`Select warehouse name for ${c.name}`, '!');
+            return;
+          }
+          if (!w.qty || w.qty <= 0) {
+            showToast(`Enter quantity > 0 for ${w.name}`, '!');
+            return;
+          }
+        }
+        const alloc = c.warehouses.reduce((s, w) => s + Number(w.qty || 0), 0);
+        if (alloc !== Number(c.qty)) {
+          showToast(`Warehouse qty (${alloc}) must match ${c.qty} Qtl`, '!');
+          return;
+        }
+      }
+      goScreen('screen-share-vendors');
+    }
+
+    function openShareScreenDirect(bidId) {
+      shareBidId = bidId;
+      svSelected = { cat: [...svFilters.cat], state: [...svFilters.state], city: [...svFilters.city] };
+      svVendors.forEach(v => { v.checked = false; });
+      activeSvPanel = null;
+      document.getElementById('svFilterPanel')?.classList.add('hidden');
+      updateSvFilterChipLabels();
+      goScreen('screen-share-vendors');
+    }
+
+    function toggleSvFilterPanel(type) {
+      const panel = document.getElementById('svFilterPanel');
+      if (activeSvPanel === type) {
+        activeSvPanel = null;
+        panel.classList.add('hidden');
+        updateSvFilterChipLabels();
+        return;
+      }
+      activeSvPanel = type;
+      document.getElementById('svInlineFilterSearch').value = '';
+      panel.classList.remove('hidden');
+      updateSvFilterChipLabels();
+      renderSvFilterPanel();
+    }
+
+    function renderSvFilterPanel() {
+      if (!activeSvPanel) return;
+      const q = (document.getElementById('svInlineFilterSearch')?.value || '').toLowerCase();
+      const items = svFilters[activeSvPanel].filter(val => val.toLowerCase().includes(q));
+      document.getElementById('svFilterPanelOptions').innerHTML = items.map(val => {
+        const selected = svSelected[activeSvPanel].includes(val);
+        return `
+          <button type="button" onclick="toggleSvFilterValue('${activeSvPanel}', '${val}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${selected ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-slate-600 border-slate-200'}">
+            ${val}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleAllSvFilterPanel() {
+      if (!activeSvPanel) return;
+      svSelected[activeSvPanel] = [...svFilters[activeSvPanel]];
+      renderSvFilterPanel();
+      updateSvFilterChipLabels();
+      renderSvVendors();
+    }
+
+    function clearSvFilterPanel() {
+      if (!activeSvPanel) return;
+      svSelected[activeSvPanel] = [];
+      renderSvFilterPanel();
+      updateSvFilterChipLabels();
+      renderSvVendors();
+    }
+
+    function toggleSvFilterValue(type, val) {
+      const list = svSelected[type];
+      const idx = list.indexOf(val);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(val);
+      renderSvFilterPanel();
+      updateSvFilterChipLabels();
+      renderSvVendors();
+    }
+
+    function updateSvFilterChipLabels() {
+      const defs = [
+        { key: 'cat', btn: 'svChipCat', lbl: 'svChipCatLabel', title: 'Category' },
+        { key: 'state', btn: 'svChipState', lbl: 'svChipStateLabel', title: 'State' },
+        { key: 'city', btn: 'svChipCity', lbl: 'svChipCityLabel', title: 'City' }
+      ];
+      defs.forEach(d => {
+        const btn = document.getElementById(d.btn);
+        const lbl = document.getElementById(d.lbl);
+        if (!btn || !lbl) return;
+        const isActive = activeSvPanel === d.key;
+        const isFiltered = svSelected[d.key].length < svFilters[d.key].length;
+        lbl.textContent = isFiltered ? `${d.title} (${svSelected[d.key].length})` : d.title;
+        btn.className = isActive || isFiltered
+          ? 'px-2 py-1.5 rounded-xl border border-[#2563EB] bg-[#EEF4FF] text-[11px] font-bold text-[#2563EB] flex items-center justify-center gap-1 whitespace-nowrap'
+          : 'px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#0F1A2E] flex items-center justify-center gap-1 whitespace-nowrap';
+      });
+    }
+
+    function openSvFilterModal() {
+      renderSvFilterModalBody();
+      openModal('modalSvFilters');
+    }
+
+    function renderSvFilterModalBody() {
+      const sections = [
+        { key: 'cat', icon: '🏷', label: 'All Category' },
+        { key: 'state', icon: '🗺', label: 'All State' },
+        { key: 'city', icon: '🏙', label: 'All City' }
+      ];
+      document.getElementById('svFilterModalBody').innerHTML = sections.map(sec => {
+        const items = svFilters[sec.key];
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[12px] font-extrabold text-[#0F1A2E]">
+              <span>${sec.icon} ${sec.label}</span>
+              <span class="text-[10.5px] font-bold text-[#2563EB]">${svSelected[sec.key].length}/${items.length}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${items.map(val => {
+                const selected = svSelected[sec.key].includes(val);
+                return `
+                  <button type="button" onclick="toggleSvFilterValue('${sec.key}', '${val}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${selected ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${val}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSvFilterValue(type, val) {
+      const list = svSelected[type];
+      const idx = list.indexOf(val);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(val);
+      renderSvFilterModalBody();
+      updateSvFilterTabLabel();
+      renderSvVendors();
+    }
+
+    function resetSvFilters() {
+      svSelected = { cat: [...svFilters.cat], state: [...svFilters.state], city: [...svFilters.city] };
+      renderSvFilterModalBody();
+      updateSvFilterTabLabel();
+      renderSvVendors();
+    }
+
+    function applySvFilters() {
+      closeModal('modalSvFilters');
+      updateSvFilterTabLabel();
+      renderSvVendors();
+    }
+
+    function updateSvFilterTabLabel() {
+      const el = document.getElementById('svFilterTabLabel');
+      if (!el) return;
+      const customCount = ['cat', 'state', 'city'].filter(k => svSelected[k].length < svFilters[k].length).length;
+      el.textContent = customCount ? `Filters (${customCount})` : 'Filters';
+    }
+
+    function renderSvVendors() {
+      const container = document.getElementById('svVendorsList');
+      if (!container) return;
+      const q = (document.getElementById('svVendorSearch')?.value || '').toLowerCase();
+      const filtered = svVendors.filter(v => {
+        const matchCat = !svSelected.cat.length || svSelected.cat.includes(v.cat);
+        const matchState = !svSelected.state.length || svSelected.state.includes(v.state);
+        const matchCity = !svSelected.city.length || svSelected.city.includes(v.city);
+        const matchQ = `${v.name} ${v.cat} ${v.city} ${v.state}`.toLowerCase().includes(q);
+        return matchCat && matchState && matchCity && matchQ;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-[12px] text-slate-400 border border-slate-200">No vendors match your filters.</div>`;
+      } else {
+        container.innerHTML = filtered.map(v => `
+          <label class="flex items-center justify-between gap-2 bg-white border ${v.checked ? 'border-blue-300 bg-[#EEF4FF]/40' : 'border-slate-200'} rounded-xl px-3 py-2 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${v.checked ? 'checked' : ''} onchange="toggleSvVendor('${v.id}', this.checked)" class="w-4 h-4 accent-[#2563EB] flex-shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-extrabold text-[#0F1A2E] truncate">${v.name}</div>
+                <div class="text-[10.5px] text-slate-500 truncate">${v.cat} • ${v.city}, ${v.state}</div>
+              </div>
+            </div>
+          </label>
+        `).join('');
+      }
+
+      const selCount = svVendors.filter(v => v.checked).length;
+      const countEl = document.getElementById('svSelectedCount');
+      if (countEl) countEl.textContent = `${selCount} Vendor${selCount === 1 ? '' : 's'} Selected`;
+    }
+
+    function toggleSvVendor(id, checked) {
+      const v = svVendors.find(x => x.id === id);
+      if (v) v.checked = checked;
+      renderSvVendors();
+    }
+
+    function confirmShareVendors() {
+      const selCount = svVendors.filter(v => v.checked).length;
+      if (!selCount) {
+        showToast('Select at least 1 vendor to share', '!');
+        return;
+      }
+      if (shareBidId) {
+        const b = bids.find(x => x.id === shareBidId);
+        if (b) b.sharedCount = selCount;
+      }
+      goScreen('screen-auction');
+      showToast(`Shared with ${selCount} vendor${selCount === 1 ? '' : 's'}!`);
+    }
+
+    function openQuotesForBid(bidId) {
+      selectedBidId = bidId;
+      goScreen('screen-quotes');
+    }
+
+    function renderQuotesScreen() {
+      const b = bids.find(x => x.id === selectedBidId);
+      if (!b) return;
+
+      document.getElementById('quoteScreenTitle').textContent = `${b.id} • ${b.items[0].crop.split('—')[0].trim()}`;
+      document.getElementById('quoteScreenSub').textContent = `${b.quotes.length} Quotes • ${b.sharedCount} Shared`;
+
+      document.getElementById('quoteBidSummary').innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-slate-500">Target: <strong class="text-[#2563EB]">${b.rateDisplay}</strong></span>
+          <span class="font-bold text-slate-500">Lots: <strong class="text-[#0F1A2E]">${b.items.length}</strong></span>
+        </div>
+        <div class="text-[10.5px] text-slate-600">${b.items.map(i => `${i.crop} (${i.qty} Qtl)`).join(' • ')}</div>
+      `;
+
+      const listEl = document.getElementById('quotesListContainer');
+      if (!b.quotes.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-[12px] text-slate-400 border border-slate-200">No quotes received yet.</div>`;
+        return;
+      }
+
+      const sorted = [...b.quotes].sort((x, y) => x.rate - y.rate);
+      listEl.innerHTML = sorted.map((q, idx) => {
+        const rank = idx + 1;
+        const rankCls = rank === 1 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+        const stCls = q.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : q.status === 'PARTIAL' ? 'bg-blue-100 text-blue-700' : q.status === 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700';
+        const attCount = q.attachments ? q.attachments.length : 0;
+
+        return `
+          <div onclick="openQuoteDecisionModal('${q.id}')" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-blue-300 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold whitespace-nowrap ${rankCls}">#${rank}</span>
+              <div class="min-w-0">
+                <div class="text-[13px] font-extrabold text-[#0F1A2E] truncate">${q.vendor}</div>
+                <div class="text-[10.5px] text-slate-500 truncate">${q.qty} Qtl • ${q.role} • ${q.city}</div>
+                ${attCount ? `<div class="text-[10px] font-bold text-[#2563EB] mt-0.5">📎 ${attCount} attachment${attCount === 1 ? '' : 's'}</div>` : ''}
+              </div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-[13px] font-extrabold text-[#0F1A2E]">₹${Number(q.rate).toLocaleString('en-IN')}/qtl</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${stCls}">${q.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openQuoteDecisionModal(quoteId) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === quoteId);
+      if (!q) return;
+      selectedQuoteId = quoteId;
+
+      document.getElementById('decVendorName').textContent = q.vendor;
+      document.getElementById('decVendorMeta').textContent = `${b.id} • ${q.role} • ${q.city} • Rev ${q.rev || '1/3'}`;
+
+      const attHtml = (q.attachments && q.attachments.length) ? `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold text-[#0F1A2E] uppercase tracking-wider">Attachments</div>
+          ${q.attachments.map((a, i) => `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-[11px]">
+              <span class="font-semibold text-slate-700 truncate">${a.type === 'VIDEO' ? '🎥' : a.type === 'PHOTO' ? '🖼️' : '📄'} ${a.name}</span>
+              <button type="button" onclick="openAttachmentPreview(${i})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[#2563EB] font-bold text-[10px] flex-shrink-0">View</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const bodyEl = document.getElementById('decDynamicBody');
+      if (q.cropQuotes && q.cropQuotes.length) {
+        // Group cropQuotes by crop name so same crop approves/rejects in one time
+        const grouped = {};
+        q.cropQuotes.forEach(cq => {
+          if (!grouped[cq.crop]) grouped[cq.crop] = [];
+          grouped[cq.crop].push(cq);
+        });
+
+        bodyEl.innerHTML = `
+          ${attHtml}
+          <div class="space-y-2.5">
+            ${Object.entries(grouped).map(([cropName, items]) => {
+              const allActioned = items.every(x => x.status !== 'PENDING');
+              const cropKey = cropName.replace(/[^a-zA-Z0-9]/g, '_');
+              const avgRate = Math.round(items.reduce((s, x) => s + Number(x.rate), 0) / items.length);
+              const totalOff = items.reduce((s, x) => s + Number(x.offeredQty), 0);
+              return `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 text-[11.5px]">
+                  <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-[#0F1A2E] truncate">${cropName}</div>
+                      <div class="text-[10px] text-slate-500 font-semibold">${items.length} Warehouse${items.length > 1 ? 's' : ''} • Total ${totalOff} Qtl</div>
+                    </div>
+                    <span class="font-extrabold text-[#2563EB] whitespace-nowrap">₹${avgRate.toLocaleString('en-IN')}/qtl</span>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    ${items.map(cq => `
+                      <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1.5">
+                        <div class="min-w-0">
+                          <div class="text-[10.5px] font-bold text-[#0F1A2E] truncate">${cq.wh}</div>
+                          <div class="text-[9.5px] text-slate-500">₹${Number(cq.rate).toLocaleString('en-IN')}/qtl • Max ${cq.offeredQty} Qtl</div>
+                        </div>
+                        <input id="qty-${cq.id}" type="number" min="0" max="${cq.offeredQty}" value="${cq.acceptedQty ?? cq.offeredQty}" class="w-16 px-1.5 py-1 border border-slate-300 rounded-lg bg-slate-50 text-[11px] font-extrabold text-right focus:outline-none focus:border-[#2563EB]" />
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <button type="button" id="cntToggle-${cropKey}" onclick="toggleCounterBox('${cropKey}')" class="w-full py-1.5 rounded-lg border border-blue-200 bg-[#EEF4FF] text-[#2563EB] text-[10.5px] font-bold flex items-center justify-center gap-1">
+                      ⇄ Send Counter Offer
+                    </button>
+                    <div id="cntBox-${cropKey}" class="hidden flex items-center gap-1.5">
+                      <input id="cnt-${cropKey}" type="number" value="${avgRate}" class="flex-1 px-2 py-1 border border-blue-300 rounded-lg bg-white text-[11px] font-bold focus:outline-none focus:border-[#2563EB]" placeholder="Counter ₹/qtl" />
+                      <button type="button" onclick="sendGroupCounterOffer('${cropKey}', '${cropName}')" class="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white text-[10.5px] font-bold whitespace-nowrap">Send</button>
+                      <button type="button" onclick="toggleCounterBox('${cropKey}')" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-600 text-[10.5px] font-bold">✕</button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                    <button type="button" onclick="handleGroupCropAction('${cropName}', 'APPROVE')" ${allActioned ? 'disabled' : ''} class="bg-emerald-600 disabled:opacity-50 text-white font-bold text-[11px] py-1.5 rounded-lg">Approve</button>
+                    <button type="button" onclick="handleGroupCropAction('${cropName}', 'REJECT')" ${allActioned ? 'disabled' : ''} class="bg-red-600 disabled:opacity-50 text-white font-bold text-[11px] py-1.5 rounded-lg">Reject</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11.5px]">
+            <div><span class="text-slate-500 block text-[10px]">Quoted Rate</span><strong>₹${Number(q.rate).toLocaleString('en-IN')}/qtl</strong></div>
+            <div><span class="text-slate-500 block text-[10px]">Offered Qty</span><strong>${q.qty} Qtl</strong></div>
+          </div>
+          ${attHtml}
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Accepted Quantity (Qtl) <span class="text-slate-400 font-normal">(Enter 0 if not required)</span></label>
+            <input id="decAcceptQty" type="number" min="0" max="${q.qty}" value="${q.acceptedQty ?? q.qty}" oninput="updateSinglePartialHint(${q.qty})" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-[12.5px] font-extrabold bg-white focus:outline-none focus:border-[#2563EB]" />
+            <div id="decPartialHint" class="text-[10.5px] font-bold text-emerald-700 mt-1">✓ Full quantity selected — will be marked Approved</div>
+          </div>
+          <div class="space-y-1.5">
+            <button type="button" id="cntToggle-single" onclick="toggleCounterBox()" class="w-full py-2 rounded-xl border border-blue-200 bg-[#EEF4FF] text-[#2563EB] text-[11.5px] font-bold flex items-center justify-center gap-1.5">
+              ⇄ Send Counter Offer
+            </button>
+            <div id="cntBox-single" class="hidden space-y-1">
+              <label class="block text-[11px] font-bold text-slate-700">Counter Price / Cross Offer (₹ / Qtl)</label>
+              <div class="flex gap-2">
+                <input id="decCounterInput" type="number" value="${q.rate}" class="flex-1 px-3 py-2 border border-blue-300 rounded-xl text-[12px] font-bold bg-white focus:outline-none focus:border-[#2563EB]" />
+                <button type="button" onclick="sendCounterOffer()" class="bg-[#2563EB] text-white text-[11px] font-bold px-3 rounded-xl whitespace-nowrap">Send</button>
+                <button type="button" onclick="toggleCounterBox()" class="bg-slate-200 text-slate-600 text-[11px] font-bold px-2.5 rounded-xl">✕</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Remarks / Note</label>
+            <textarea id="decRemarkInput" rows="2" placeholder="Optional note for vendor / PO..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-[12px] bg-white focus:outline-none focus:border-[#2563EB]">${q.remark || ''}</textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="handleQuoteDecision('APPROVE')" class="bg-emerald-600 text-white font-bold text-[12.5px] py-2.5 rounded-xl">Approve</button>
+            <button type="button" onclick="handleQuoteDecision('REJECT')" class="bg-red-600 text-white font-bold text-[12.5px] py-2.5 rounded-xl">Reject</button>
+          </div>
+        `;
+      }
+
+      openModal('modalQuoteDecision');
+    }
+
+    function toggleCounterBox(cqId) {
+      const boxId = cqId ? `cntBox-${cqId}` : 'cntBox-single';
+      const btnId = cqId ? `cntToggle-${cqId}` : 'cntToggle-single';
+      const box = document.getElementById(boxId);
+      const btn = document.getElementById(btnId);
+      if (!box || !btn) return;
+      const isHidden = box.classList.toggle('hidden');
+      btn.classList.toggle('hidden', !isHidden);
+      if (!isHidden) {
+        const inp = document.getElementById(cqId ? `cnt-${cqId}` : 'decCounterInput');
+        if (inp) inp.focus();
+      }
+    }
+
+    function openAttachmentPreview(attIndex) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === selectedQuoteId);
+      const att = q?.attachments?.[attIndex];
+      if (!att) return;
+
+      const badge = document.getElementById('prevBadge');
+      const title = document.getElementById('prevTitle');
+      const mediaBox = document.getElementById('prevMediaBox');
+      const note = document.getElementById('prevNote');
+
+      if (att.type === 'VIDEO') {
+        badge.className = 'text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 uppercase';
+        mediaBox.innerHTML = `<div class="text-4xl">🎥</div><div class="text-[12px] font-bold">Video Clip Preview</div><div class="text-[10.5px] text-slate-300">Tap play in full app • ${att.name}</div>`;
+      } else if (att.type === 'PHOTO') {
+        badge.className = 'text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase';
+        mediaBox.innerHTML = `<div class="text-4xl">🖼️</div><div class="text-[12px] font-bold">Photo Sample Preview</div><div class="text-[10.5px] text-slate-300">${att.name}</div>`;
+      } else {
+        badge.className = 'text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 uppercase';
+        mediaBox.innerHTML = `<div class="text-4xl">📄</div><div class="text-[12px] font-bold">Document / Lab PDF Preview</div><div class="text-[10.5px] text-slate-300">${att.name}</div>`;
+      }
+
+      badge.textContent = att.type;
+      title.textContent = att.name;
+      note.textContent = att.note || 'No additional notes provided.';
+      openModal('modalDocPreview');
+    }
+
+    function sendCounterOffer(cqId) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === selectedQuoteId);
+      if (!q) return;
+
+      const inputId = cqId ? `cnt-${cqId}` : 'decCounterInput';
+      const val = Number(document.getElementById(inputId)?.value || 0);
+      if (!val || val <= 0) {
+        showToast('Enter a valid counter price (₹/qtl)', '!');
+        return;
+      }
+
+      if (cqId) {
+        const cq = q.cropQuotes?.find(x => x.id === cqId);
+        if (cq) {
+          cq.counterRate = val;
+          showToast(`Counter offer ₹${val.toLocaleString('en-IN')}/qtl sent for ${cq.crop.split('—')[0].trim()}`);
+        }
+      } else {
+        q.counterRate = val;
+        showToast(`Counter offer ₹${val.toLocaleString('en-IN')}/qtl sent to ${q.vendor}`);
+      }
+    }
+
+    function updateSinglePartialHint(offeredQty) {
+      const val = Number(document.getElementById('decAcceptQty')?.value || 0);
+      const hint = document.getElementById('decPartialHint');
+      if (!hint) return;
+      if (val <= 0) {
+        hint.className = 'text-[10.5px] font-bold text-red-600 mt-1';
+        hint.textContent = '0 Qtl entered — will be marked Rejected / Not Required';
+      } else if (val < offeredQty) {
+        hint.className = 'text-[10.5px] font-bold text-[#2563EB] mt-1';
+        hint.textContent = `Partial qty (${val} of ${offeredQty} Qtl) — will be marked Partially Accepted`;
+      } else {
+        hint.className = 'text-[10.5px] font-bold text-emerald-700 mt-1';
+        hint.textContent = '✓ Full quantity selected — will be marked Approved';
+      }
+    }
+    function handleCropQuoteAction(cqId, action) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === selectedQuoteId);
+      const cq = q?.cropQuotes?.find(x => x.id === cqId);
+      if (!cq) return;
+      const entered = Math.max(0, Math.min(cq.offeredQty, Number(document.getElementById(`qty-${cq.id}`)?.value ?? cq.offeredQty)));
+      if (action === 'REJECT' || entered === 0) {
+        cq.acceptedQty = 0;
+        cq.status = 'REJECTED';
+        showToast(`${cq.crop.split('—')[0].trim()} rejected (0 Qtl)`, '✕');
+      } else {
+        cq.acceptedQty = entered;
+        cq.status = entered < cq.offeredQty ? 'PARTIAL' : 'APPROVED';
+        showToast(`${cq.crop.split('—')[0].trim()} ${cq.status === 'PARTIAL' ? 'partially accepted' : 'approved'} (${entered} Qtl)`);
+      }
+      if (q.cropQuotes.every(x => x.status !== 'PENDING')) {
+        const anyApproved = q.cropQuotes.some(x => x.status === 'APPROVED' || x.status === 'PARTIAL');
+        q.status = anyApproved ? 'APPROVED' : 'REJECTED';
+        if (anyApproved) {
+          b.status = 'APPROVED';
+          b.winner = q.vendor;
+        }
+        closeModal('modalQuoteDecision');
+        goScreen('screen-auction');
+      }
+    }
+
+    function sendGroupCounterOffer(cropKey, cropName) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === selectedQuoteId);
+      if (!q || !q.cropQuotes) return;
+      const val = Number(document.getElementById(`cnt-${cropKey}`)?.value || 0);
+      if (!val || val <= 0) {
+        showToast('Enter a valid counter price (₹/qtl)', '!');
+        return;
+      }
+      q.cropQuotes.filter(x => x.crop === cropName).forEach(cq => { cq.counterRate = val; });
+      showToast(`Counter ₹${val.toLocaleString('en-IN')}/qtl sent for ${cropName.split('—')[0].trim()}`);
+      toggleCounterBox(cropKey);
+    }
+
+    function handleGroupCropAction(cropName, action) {
+      const b = bids.find(x => x.id === selectedBidId);
+      const q = b?.quotes.find(x => x.id === selectedQuoteId);
+      if (!q || !q.cropQuotes) return;
+
+      const items = q.cropQuotes.filter(x => x.crop === cropName);
+      let totalAccepted = 0;
+      items.forEach(cq => {
+        const entered = Math.max(0, Math.min(cq.offeredQty, Number(document.getElementById(`qty-${cq.id}`)?.value ?? cq.offeredQty)));
+        if (action === 'REJECT' || entered === 0) {
+          cq.acceptedQty = 0;
+          cq.status = 'REJECTED';
+        } else {
+          cq.acceptedQty = entered;
+          cq.status = entered < cq.offeredQty ? 'PARTIAL' : 'APPROVED';
+          totalAccepted += entered;
+        }
+      });
+
+      if (action === 'REJECT' || totalAccepted === 0) {
+        showToast(`${cropName.split('—')[0].trim()} rejected (all ${items.length} warehouse${items.length > 1 ? 's' : ''})`, '✕');
+      } else {
+        showToast(`${cropName.split('—')[0].trim()} approved (${totalAccepted} Qtl across ${items.length} warehouse${items.length > 1 ? 's' : ''})`);
+      }
+
+      if (q.cropQuotes.every(x => x.status !== 'PENDING')) {
+        const anyApproved = q.cropQuotes.some(x => x.status === 'APPROVED' || x.status === 'PARTIAL');
+        q.status = anyApproved ? 'APPROVED' : 'REJECTED';
+        if (anyApproved) {
+          b.status = 'APPROVED';
+          b.winner = q.vendor;
+        }
+        closeModal('modalQuoteDecision');
+        goScreen('screen-auction');
+      } else {
+        openQuoteDecisionModal(q.id);
+      }
+    }
+
+    /* SHARE LINK & PO SUMMARY */
+    function openShareSheet(bidId) {
+      shareBidId = bidId;
+      document.getElementById('shareModalTitle').textContent = `Share ${bidId}`;
+      document.getElementById('shareLinkBox').textContent = `https://grainspro.in/bid/${bidId.toLowerCase()}`;
+      openModal('modalShare');
+    }
+
+    function copyShareLink() {
+      const el = document.createElement('textarea');
+      el.value = document.getElementById('shareLinkBox').textContent;
+      document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+      showToast('Link copied!');
+    }
+
+    function openSocialApp(app) {
+      const link = document.getElementById('shareLinkBox').textContent;
+      const msg = encodeURIComponent(`Grainspro Bid ${shareBidId}: ${link}`);
+      const urls = {
+        whatsapp: `https://wa.me/?text=${msg}`,
+        telegram: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${msg}`,
+        sms: `sms:?body=${msg}`,
+        email: `mailto:?subject=Grainspro Bid ${shareBidId}&body=${msg}`
+      };
+      window.open(urls[app], '_blank');
+      showToast(`Opening ${app}...`);
+    }
+
+    function convertBidToPO(bidId) {
+      const b = bids.find(x => x.id === bidId);
+      if (!b) return;
+      b.status = 'PO_ISSUED';
+      b.poNumber = 'PO-2026-' + Math.floor(420 + Math.random() * 500);
+      renderAuctionScreen();
+      openPOModal(bidId);
+    }
+
+    function openPOModal(bidId) {
+      const b = bids.find(x => x.id === bidId);
+      if (!b) return;
+      document.getElementById('poModalNumber').textContent = b.poNumber || 'PO-2026-411';
+      document.getElementById('poModalBody').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Bid ID</span><strong>${b.id}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Vendor</span><strong>${b.winner || '—'}</strong></div>
+        <div class="pt-1 border-t border-slate-200 space-y-1">${b.items.map(i => `<div class="flex justify-between text-[11px]"><span>${i.crop}</span><span>${i.qty} Qtl</span></div>`).join('')}</div>`;
+      openModal('modalPO');
+    }
+  </script>
+</body>
+</html>
